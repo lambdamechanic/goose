@@ -25,4 +25,28 @@ if ! git diff --exit-code ui/desktop/openapi.json ui/desktop/src/api/; then
   exit 1
 fi
 
+# Check if Rust types in goose-tui need regeneration
+echo "🔍 Checking if Rust OpenAPI types need regeneration..."
+if [ -f ui/desktop/openapi.json ]; then
+  # Try to build goose-tui to ensure types are generated correctly
+  if ! cargo check -p goose-tui --quiet; then
+    echo ""
+    echo "❌ Rust OpenAPI types need regeneration!"
+    echo ""
+    echo "The Rust types in goose-tui failed to build, likely due to outdated generated types."
+    echo ""
+    echo "To fix this issue:"
+    echo "1. Run 'just generate-openapi' to update the OpenAPI schema"
+    echo "2. Run 'cargo build -p goose-tui' to regenerate the Rust types"
+    echo "3. Commit any changes"
+    echo ""
+    exit 1
+  fi
+else
+  echo ""
+  echo "⚠️  Warning: OpenAPI schema not found at ui/desktop/openapi.json"
+  echo "Run 'just generate-openapi' to generate the schema first"
+  echo ""
+fi
+
 echo "✅ OpenAPI schema is up-to-date"
